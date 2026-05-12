@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 Centro de Operações — Revisão Matemática | 7º Ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1421;
+  --bg2: #111b2e;
+  --card: #141f35;
+  --card-hover: #1a2a48;
+  --borda: #1e3050;
+  --ciano: #00d4ff;
+  --ciano-dim: rgba(0,212,255,0.15);
+  --ciano-glow: rgba(0,212,255,0.3);
+  --ambar: #ffb703;
+  --ambar-dim: rgba(255,183,3,0.15);
+  --ambar-glow: rgba(255,183,3,0.3);
+  --verde: #06d6a0;
+  --verde-dim: rgba(6,214,160,0.15);
+  --vermelho: #ef233c;
+  --vermelho-dim: rgba(239,35,60,0.15);
+  --texto: #e0e8f0;
+  --texto-dim: #8899aa;
+  --branco: #ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--texto);font-family:'Nunito',sans-serif;min-height:100vh;
+  background-image:radial-gradient(ellipse at 15% 30%,rgba(0,212,255,0.03) 0%,transparent 50%),
+  radial-gradient(ellipse at 85% 70%,rgba(255,183,3,0.03) 0%,transparent 50%);}
+
+.header{background:linear-gradient(135deg,#0a101d 0%,#0f1a2e 50%,#0d1626 100%);
+  border-bottom:3px solid var(--ciano);padding:28px 20px 20px;text-align:center;position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,212,255,0.015) 4px);pointer-events:none;}
+.header .badge{display:inline-block;background:var(--vermelho-dim);border:1px solid var(--vermelho);
+  color:#fca5a5;font-size:10px;font-weight:700;letter-spacing:2px;padding:3px 14px;border-radius:4px;margin-bottom:10px;
+  font-family:'Chakra Petch',sans-serif;}
+.header h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(22px,5vw,34px);font-weight:700;
+  color:var(--ciano);text-shadow:0 0 20px var(--ciano-glow);margin-bottom:6px;}
+.header .sub{color:var(--ambar);font-size:14px;font-weight:600;}
+.header .desc{color:var(--texto-dim);font-size:13px;margin-top:8px;max-width:600px;margin-left:auto;margin-right:auto;}
+
+.progresso-geral{max-width:800px;margin:20px auto;padding:0 16px;}
+.progresso-box{background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:16px 20px;}
+.progresso-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;}
+.progresso-label span:first-child{color:var(--ciano);font-weight:700;font-family:'Chakra Petch',sans-serif;}
+.progresso-label span:last-child{color:var(--ambar);font-weight:700;}
+.progresso-track{background:rgba(0,212,255,0.1);border-radius:8px;height:10px;overflow:hidden;}
+.progresso-fill{background:linear-gradient(90deg,var(--ciano),var(--verde));height:100%;border-radius:8px;
+  transition:width 0.5s ease;width:0%;}
+
+.container{max-width:800px;margin:0 auto;padding:20px 16px;}
+
+.secao{margin-bottom:30px;}
+.secao-titulo{font-family:'Chakra Petch',sans-serif;font-size:18px;font-weight:700;color:var(--ciano);
+  border-left:4px solid var(--ciano);padding-left:14px;margin-bottom:16px;
+  text-shadow:0 0 10px var(--ciano-glow);}
+.secao-titulo.alerta{color:var(--ambar);border-left-color:var(--ambar);text-shadow:0 0 10px var(--ambar-glow);}
+
+.ficha{background:var(--card);border:1.5px solid var(--borda);border-radius:12px;margin-bottom:14px;
+  overflow:hidden;transition:border-color 0.3s;}
+.ficha:hover{border-color:var(--ciano);}
+.ficha.estudada{border-color:var(--verde);}
+.ficha-header{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none;}
+.ficha-header:hover{background:var(--card-hover);}
+.ficha-num{background:var(--ciano-dim);color:var(--ciano);font-family:'Chakra Petch',sans-serif;
+  font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid rgba(0,212,255,0.3);
+  min-width:36px;text-align:center;}
+.ficha.estudada .ficha-num{background:var(--verde-dim);color:var(--verde);border-color:rgba(6,214,160,0.3);}
+.ficha-titulo{flex:1;font-weight:700;font-size:15px;color:var(--branco);}
+.ficha-check{font-size:20px;transition:transform 0.3s;}
+.ficha-check.done{color:var(--verde);}
+.ficha-arrow{color:var(--texto-dim);font-size:14px;transition:transform 0.3s;}
+.ficha-arrow.aberta{transform:rotate(180deg);}
+
+.ficha-body{display:none;padding:0 18px 18px;border-top:1px solid var(--borda);}
+.ficha-body.aberta{display:block;}
+
+.regra{background:var(--bg2);border-radius:8px;padding:14px 16px;margin:10px 0;border-left:3px solid var(--ciano);}
+.regra.dica{border-left-color:var(--ambar);}
+.regra.perigo{border-left-color:var(--vermelho);background:var(--vermelho-dim);}
+.regra h4{font-family:'Chakra Petch',sans-serif;font-size:13px;font-weight:600;color:var(--ciano);margin-bottom:6px;letter-spacing:0.5px;}
+.regra.dica h4{color:var(--ambar);}
+.regra.perigo h4{color:var(--vermelho);}
+.regra p,.regra li{font-size:14px;line-height:1.6;color:var(--texto);}
+.regra ul{padding-left:18px;margin-top:4px;}
+.regra li{margin-bottom:3px;}
+.regra code{background:rgba(0,212,255,0.1);color:var(--ciano);padding:2px 6px;border-radius:4px;font-size:13px;font-family:'Chakra Petch',monospace;}
+.exemplo{background:rgba(6,214,160,0.08);border:1px dashed rgba(6,214,160,0.3);border-radius:8px;padding:10px 14px;margin:8px 0;font-size:14px;color:var(--verde);}
+.exemplo strong{color:var(--branco);}
+
+.tabela-sinais{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px;}
+.tabela-sinais th{background:var(--ciano-dim);color:var(--ciano);padding:8px;text-align:center;font-family:'Chakra Petch',sans-serif;font-weight:600;border:1px solid var(--borda);}
+.tabela-sinais td{background:var(--bg2);color:var(--texto);padding:8px;text-align:center;border:1px solid var(--borda);}
+.tabela-sinais td.pos{color:var(--verde);font-weight:700;}
+.tabela-sinais td.neg{color:var(--vermelho);font-weight:700;}
+
+.tabela-raizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin:8px 0;}
+.raiz-item{background:var(--bg2);border:1px solid var(--borda);border-radius:6px;padding:6px;text-align:center;font-size:13px;font-family:'Chakra Petch',monospace;color:var(--ciano);}
+
+.notas-area{margin-top:12px;}
+.notas-area label{font-size:12px;color:var(--texto-dim);font-weight:600;display:block;margin-bottom:4px;}
+.notas-area textarea{width:100%;background:var(--bg2);border:1px solid var(--borda);border-radius:8px;color:var(--texto);padding:10px;font-family:'Nunito',sans-serif;font-size:13px;resize:vertical;min-height:50px;}
+.notas-area textarea:focus{outline:none;border-color:var(--ciano);}
+
+.estudei-btn{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 14px;background:var(--ciano-dim);border:1px solid rgba(0,212,255,0.3);border-radius:8px;cursor:pointer;font-size:13px;color:var(--ciano);font-weight:600;transition:all 0.3s;user-select:none;}
+.estudei-btn:hover{background:rgba(0,212,255,0.25);}
+.estudei-btn.marcado{background:var(--verde-dim);border-color:rgba(6,214,160,0.3);color:var(--verde);}
+
+.alerta-box{background:linear-gradient(135deg,rgba(255,183,3,0.08),rgba(239,35,60,0.05));border:2px solid var(--ambar);border-radius:14px;padding:20px;margin-bottom:14px;}
+.alerta-badge{display:inline-flex;align-items:center;gap:6px;background:var(--ambar);color:#000;font-family:'Chakra Petch',sans-serif;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:10px;letter-spacing:1px;}
+.alerta-titulo{font-family:'Chakra Petch',sans-serif;font-size:17px;font-weight:700;color:var(--ambar);margin-bottom:10px;}
+
+.somatorio-pratica{background:var(--card);border:1.5px solid var(--ambar);border-radius:12px;padding:18px;margin:14px 0;}
+.somatorio-pratica h4{font-family:'Chakra Petch',sans-serif;color:var(--ambar);font-size:14px;margin-bottom:10px;}
+.afirmacao{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--borda);}
+.afirmacao:last-of-type{border-bottom:none;}
+.afirmacao-num{font-family:'Chakra Petch',monospace;color:var(--ambar);font-weight:700;font-size:13px;min-width:28px;}
+.afirmacao-texto{flex:1;font-size:13px;line-height:1.5;}
+.afirmacao-btns{display:flex;gap:4px;}
+.afirmacao-btns button{padding:4px 10px;border:1px solid var(--borda);border-radius:4px;background:var(--bg2);color:var(--texto-dim);font-size:12px;cursor:pointer;font-weight:600;transition:all 0.2s;}
+.afirmacao-btns button.sel-v{background:var(--verde-dim);border-color:var(--verde);color:var(--verde);}
+.afirmacao-btns button.sel-f{background:var(--vermelho-dim);border-color:var(--vermelho);color:var(--vermelho);}
+.soma-resultado{margin-top:12px;padding:10px 14px;background:var(--bg2);border-radius:8px;font-family:'Chakra Petch',sans-serif;font-size:14px;color:var(--ciano);display:flex;justify-content:space-between;align-items:center;}
+.btn-conferir-soma{padding:6px 16px;background:var(--ambar);color:#000;border:none;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;font-family:'Chakra Petch',sans-serif;}
+.feedback-soma{margin-top:8px;padding:10px;border-radius:8px;font-size:13px;display:none;line-height:1.7;}
+.feedback-soma.certo{background:var(--verde-dim);color:var(--verde);display:block;}
+.feedback-soma.errado{background:var(--vermelho-dim);color:#fca5a5;display:block;}
+
+.save-bar{background:var(--card);border:1px solid var(--borda);border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;}
+.save-bar .save-info{font-size:11px;color:var(--texto-dim);flex:1;min-width:200px;}
+.save-bar button{padding:6px 12px;border:1px solid var(--borda);border-radius:6px;background:var(--bg2);color:var(--texto);font-size:11px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:600;transition:all 0.2s;}
+.save-bar button:hover{border-color:var(--ciano);color:var(--ciano);}
+.save-bar .btn-zerar{color:var(--vermelho);}
+.save-bar .btn-zerar:hover{border-color:var(--vermelho);}
+
+@media(max-width:600px){
+  .header h1{font-size:22px;}
+  .ficha-header{padding:12px 14px;gap:8px;}
+  .ficha-body{padding:0 14px 14px;}
+  .save-bar{flex-direction:column;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="badge">⚠ MODO RECUPERAÇÃO</div>
+  <h1>🎯 CENTRO DE OPERAÇÕES</h1>
+  <div class="sub">Revisão Matemática — 1º Trimestre</div>
+  <div class="desc">Números Inteiros • Operações com Inteiros • Potenciação e Raiz Quadrada</div>
+</div>
+
+<div class="progresso-geral">
+  <div class="progresso-box">
+    <div class="progresso-label">
+      <span>📊 PROGRESSO DO BRIEFING</span>
+      <span id="progressoTexto">0 / 15 fichas estudadas</span>
+    </div>
+    <div class="progresso-track"><div class="progresso-fill" id="progressoFill"></div></div>
+  </div>
+</div>
+
+<div class="container">
+<div class="save-bar">
+  <div class="save-info" id="saveInfo">💾 Nenhum progresso salvo ainda</div>
+  <button onclick="exportar()">📥 Exportar</button>
+  <button onclick="document.getElementById('importInput').click()">📤 Importar</button>
+  <button class="btn-zerar" onclick="zerar()">🗑️ Zerar tudo</button>
+  <input type="file" id="importInput" accept=".json" style="display:none" onchange="importar(event)">
+</div>
+
+<!-- ═══ BLOCO 1: NÚMEROS INTEIROS ═══ -->
+<div class="secao">
+  <div class="secao-titulo">📡 BLOCO 1 — NÚMEROS INTEIROS (CONCEITOS)</div>
+
+  <div class="ficha" id="ficha1">
+    <div class="ficha-header" onclick="toggleFicha(1)">
+      <span class="ficha-num">01</span>
+      <span class="ficha-titulo">Conjuntos Numéricos</span>
+      <span class="ficha-check" id="check1">☐</span>
+      <span class="ficha-arrow" id="arrow1">▼</span>
+    </div>
+    <div class="ficha-body" id="body1">
+      <div class="regra"><h4>NATURAIS (ℕ)</h4><p>Números de contagem: <code>0, 1, 2, 3, 4, 5, ...</code> — não têm negativos.</p></div>
+      <div class="regra"><h4>INTEIROS (ℤ)</h4><p>Incluem negativos, zero e positivos: <code>..., −3, −2, −1, 0, +1, +2, +3, ...</code></p><p>Todo natural <strong>é também inteiro</strong>, mas nem todo inteiro é natural.</p></div>
+      <div class="regra dica"><h4>💡 MACETE</h4><p>Os naturais moram <strong>dentro</strong> dos inteiros: <code>ℕ ⊂ ℤ</code> (família menor dentro da maior).</p></div>
+      <div class="regra perigo"><h4>⚠️ ARMADILHA</h4><p>"O conjunto dos naturais contém todos os inteiros" → <strong>FALSO!</strong> É ao contrário.</p></div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota1" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei1" onclick="marcarEstudei(1)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha2">
+    <div class="ficha-header" onclick="toggleFicha(2)">
+      <span class="ficha-num">02</span>
+      <span class="ficha-titulo">Reta Numérica e Termômetro</span>
+      <span class="ficha-check" id="check2">☐</span>
+      <span class="ficha-arrow" id="arrow2">▼</span>
+    </div>
+    <div class="ficha-body" id="body2">
+      <div class="regra"><h4>COMO FUNCIONA</h4><p>Zero no meio. Negativos à <strong>esquerda</strong>, positivos à <strong>direita</strong>.</p><p>Mais à direita = MAIOR. Mais à esquerda = MENOR.</p></div>
+      <div class="regra dica"><h4>💡 TERMÔMETRO = RETA EM PÉ</h4><p>Para cima = mais quente (maior). Para baixo = mais frio (menor).</p><p>Se está <code>−5°C</code> e aumenta <code>20°C</code>: <code>−5 + 20 = +15°C</code></p></div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota2" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei2" onclick="marcarEstudei(2)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha3">
+    <div class="ficha-header" onclick="toggleFicha(3)">
+      <span class="ficha-num">03</span>
+      <span class="ficha-titulo">Comparação e Ordenação</span>
+      <span class="ficha-check" id="check3">☐</span>
+      <span class="ficha-arrow" id="arrow3">▼</span>
+    </div>
+    <div class="ficha-body" id="body3">
+      <div class="regra"><h4>REGRAS</h4><ul><li>Todo positivo &gt; zero &gt; todo negativo</li><li>Entre negativos: maior módulo = número <strong>MENOR</strong></li></ul></div>
+      <div class="regra perigo"><h4>⚠️ CUIDADO!</h4><p><code>−10 &lt; −3</code> (10 é mais longe do zero → −10 é mais negativo)</p></div>
+      <div class="exemplo"><strong>Ordem crescente:</strong> −32, −17, −7, 3, 6, 11, 56</div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota3" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei3" onclick="marcarEstudei(3)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha4">
+    <div class="ficha-header" onclick="toggleFicha(4)">
+      <span class="ficha-num">04</span>
+      <span class="ficha-titulo">Módulo, Oposto e Sucessor</span>
+      <span class="ficha-check" id="check4">☐</span>
+      <span class="ficha-arrow" id="arrow4">▼</span>
+    </div>
+    <div class="ficha-body" id="body4">
+      <div class="regra"><h4>MÓDULO</h4><p>Distância até o zero. Sempre ≥ 0. <code>|+7| = 7</code> &nbsp; <code>|−7| = 7</code> &nbsp; <code>|0| = 0</code></p></div>
+      <div class="regra"><h4>OPOSTO</h4><p>Troca o sinal. Oposto de +5 → −5. Número + oposto = <strong>zero</strong>.</p></div>
+      <div class="regra"><h4>SUCESSOR</h4><p>Próximo número (soma 1). Sucessor de −3 → −2. Sucessor de 0 → 1.</p></div>
+      <div class="regra perigo"><h4>⚠️ ARMADILHAS CLÁSSICAS</h4><ul>
+        <li>"Módulo é sempre negativo" → <strong>FALSO</strong> (sempre ≥ 0)</li>
+        <li>"Oposto do módulo do sucessor de −1000" → Sucessor = −999, módulo = 999, oposto = <strong>−999</strong></li>
+      </ul></div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota4" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei4" onclick="marcarEstudei(4)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BLOCO 2: OPERAÇÕES ═══ -->
+<div class="secao">
+  <div class="secao-titulo">⚙️ BLOCO 2 — OPERAÇÕES COM INTEIROS</div>
+
+  <div class="ficha" id="ficha5">
+    <div class="ficha-header" onclick="toggleFicha(5)">
+      <span class="ficha-num">05</span>
+      <span class="ficha-titulo">Adição e Subtração</span>
+      <span class="ficha-check" id="check5">☐</span>
+      <span class="ficha-arrow" id="arrow5">▼</span>
+    </div>
+    <div class="ficha-body" id="body5">
+      <div class="regra"><h4>SINAIS IGUAIS</h4><p><strong>Soma</strong> e mantém o sinal. <code>(+3)+(+5) = +8</code> &nbsp; <code>(−4)+(−6) = −10</code></p></div>
+      <div class="regra"><h4>SINAIS DIFERENTES</h4><p><strong>Subtrai</strong> e fica com o sinal do <strong>maior módulo</strong>. <code>(+8)+(−3) = +5</code> &nbsp; <code>(−9)+(+4) = −5</code></p></div>
+      <div class="regra dica"><h4>💡 SUBTRAIR = SOMAR O OPOSTO</h4><p><code>(−5)−(−8) = (−5)+(+8) = +3</code> ← "menos com menos vira mais"</p></div>
+      <div class="regra"><h4>PROPRIEDADES</h4><ul>
+        <li>Número + zero = ele mesmo</li>
+        <li>Número + oposto = zero</li>
+        <li>Subtrair zero não altera o valor</li>
+        <li>Subtrair inteiro NEM SEMPRE reduz (ex: 5−(−3)=8)</li>
+      </ul></div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota5" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei5" onclick="marcarEstudei(5)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha6">
+    <div class="ficha-header" onclick="toggleFicha(6)">
+      <span class="ficha-num">06</span>
+      <span class="ficha-titulo">Expressões Numéricas</span>
+      <span class="ficha-check" id="check6">☐</span>
+      <span class="ficha-arrow" id="arrow6">▼</span>
+    </div>
+    <div class="ficha-body" id="body6">
+      <div class="regra"><h4>ORDEM</h4><p>1º Parênteses ( ) → 2º Colchetes [ ] → 3º Chaves { }</p><p>Dentro de cada: × e ÷ antes de + e −</p></div>
+      <div class="regra dica"><h4>💡 LIMPE OS SINAIS PRIMEIRO</h4><p><code>+(−3)=−3</code> &nbsp; <code>−(−3)=+3</code> &nbsp; <code>+(+3)=+3</code> &nbsp; <code>−(+3)=−3</code></p></div>
+      <div class="exemplo"><strong>Passo a passo:</strong><br>
+        <code>(−5)−(−8)+(−7)−(−9)+(−3)</code><br>
+        = <code>−5+8−7+9−3</code> (limpa sinais)<br>
+        = <code>(8+9)−(5+7+3) = 17−15 = +2</code> ✓</div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota6" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei6" onclick="marcarEstudei(6)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha7">
+    <div class="ficha-header" onclick="toggleFicha(7)">
+      <span class="ficha-num">07</span>
+      <span class="ficha-titulo">Multiplicação e Divisão</span>
+      <span class="ficha-check" id="check7">☐</span>
+      <span class="ficha-arrow" id="arrow7">▼</span>
+    </div>
+    <div class="ficha-body" id="body7">
+      <div class="regra"><h4>REGRA DOS SINAIS</h4>
+        <table class="tabela-sinais">
+          <tr><th>Operação</th><th>Sinais</th><th>Resultado</th></tr>
+          <tr><td>(+) × (+)</td><td>iguais</td><td class="pos">POSITIVO</td></tr>
+          <tr><td>(−) × (−)</td><td>iguais</td><td class="pos">POSITIVO</td></tr>
+          <tr><td>(+) × (−)</td><td>diferentes</td><td class="neg">NEGATIVO</td></tr>
+          <tr><td>(−) × (+)</td><td>diferentes</td><td class="neg">NEGATIVO</td></tr>
+        </table>
+        <p style="margin-top:8px;font-size:13px;color:var(--ambar);">Mesma regra para <strong>divisão</strong>!</p></div>
+      <div class="regra dica"><h4>💡 MACETE</h4><p>Conte os sinais negativos: <strong>par</strong> → positivo. <strong>Ímpar</strong> → negativo.</p></div>
+      <div class="regra perigo"><h4>⚠️ ARMADILHA</h4><p>"Produto de sinais diferentes dá positivo" → <strong>FALSO!</strong> Dá <strong>negativo</strong>.</p></div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota7" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei7" onclick="marcarEstudei(7)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha8">
+    <div class="ficha-header" onclick="toggleFicha(8)">
+      <span class="ficha-num">08</span>
+      <span class="ficha-titulo">Problemas Contextualizados e Linguagem</span>
+      <span class="ficha-check" id="check8">☐</span>
+      <span class="ficha-arrow" id="arrow8">▼</span>
+    </div>
+    <div class="ficha-body" id="body8">
+      <div class="regra"><h4>TRADUÇÃO PARA NÚMEROS</h4><ul>
+        <li><strong>Lucro / ganho / subida</strong> → positivo</li>
+        <li><strong>Prejuízo / perda / descida</strong> → negativo</li>
+        <li><strong>Temperatura subiu</strong> → some &nbsp; <strong>Desceu</strong> → subtraia</li>
+        <li><strong>Desconto</strong> → subtrai do preço</li>
+      </ul></div>
+      <div class="regra perigo"><h4>⚠️ ARMADILHAS DE LINGUAGEM</h4>
+        <p><strong>"Maior inteiro MENOR que 8"</strong> → <code>7</code></p>
+        <p><strong>"Menor inteiro MAIOR que −8"</strong> → <code>−7</code></p>
+        <p>Leia devagar e marque na reta!</p></div>
+      <div class="regra dica"><h4>💡 LUCRO/PREJUÍZO EM VÁRIOS MESES</h4><p>Some tudo: lucro=positivo, prejuízo=negativo. Total positivo=lucro. Total negativo=prejuízo.</p></div>
+      <div class="exemplo"><strong>Exemplo:</strong> Mesada R$80, calça R$70 com desconto de R$20:<br>Preço: 70−20 = R$50. Sobra: 80−50 = <strong>R$30</strong></div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota8" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei8" onclick="marcarEstudei(8)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BLOCO 3: POTENCIAÇÃO E RAIZ ═══ -->
+<div class="secao">
+  <div class="secao-titulo">🔋 BLOCO 3 — POTENCIAÇÃO E RAIZ QUADRADA</div>
+
+  <div class="ficha" id="ficha9">
+    <div class="ficha-header" onclick="toggleFicha(9)">
+      <span class="ficha-num">09</span>
+      <span class="ficha-titulo">O Que É Potência</span>
+      <span class="ficha-check" id="check9">☐</span>
+      <span class="ficha-arrow" id="arrow9">▼</span>
+    </div>
+    <div class="ficha-body" id="body9">
+      <div class="regra"><h4>DEFINIÇÃO</h4><p>Multiplicação repetida: <code>aⁿ = a × a × ... (n vezes)</code></p><p><strong>Base</strong> = quem se repete. <strong>Expoente</strong> = quantas vezes.</p></div>
+      <div class="exemplo"><strong>Exemplo:</strong> 12³ = 12 × 12 × 12 = <strong>1.728</strong></div>
+      <div class="regra"><h4>CASOS ESPECIAIS</h4><ul>
+        <li>Qualquer número elevado a <strong>0</strong> = 1 (exceto 0⁰)</li>
+        <li>Qualquer número elevado a <strong>1</strong> = ele mesmo</li>
+        <li>1 elevado a qualquer expoente = 1</li>
+      </ul></div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota9" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei9" onclick="marcarEstudei(9)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha10">
+    <div class="ficha-header" onclick="toggleFicha(10)">
+      <span class="ficha-num">10</span>
+      <span class="ficha-titulo">Sinal na Potência (base negativa)</span>
+      <span class="ficha-check" id="check10">☐</span>
+      <span class="ficha-arrow" id="arrow10">▼</span>
+    </div>
+    <div class="ficha-body" id="body10">
+      <div class="regra"><h4>REGRA DO SINAL</h4><ul>
+        <li>Base negativa + expoente <strong>PAR</strong> → <strong>POSITIVO</strong></li>
+        <li>Base negativa + expoente <strong>ÍMPAR</strong> → <strong>NEGATIVO</strong></li>
+      </ul></div>
+      <div class="regra perigo"><h4>⚠️ ARMADILHA CLÁSSICA: PARÊNTESES!</h4>
+        <p><strong>COM</strong> parênteses: <code>(−2)⁶ = +64</code> → o menos faz parte da base</p>
+        <p><strong>SEM</strong> parênteses: <code>−2⁶ = −64</code> → o menos está FORA = −(2⁶)</p>
+        <p style="color:var(--ambar);font-weight:700;margin-top:6px;">Resultados DIFERENTES! Parênteses é tudo.</p></div>
+      <div class="exemplo"><strong>Exemplo combinado:</strong><br>(−1)² = +1 (par) &nbsp;|&nbsp; (−1)³ = −1 (ímpar)<br>Soma: +1+(−1) = <strong>0</strong></div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota10" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei10" onclick="marcarEstudei(10)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha11">
+    <div class="ficha-header" onclick="toggleFicha(11)">
+      <span class="ficha-num">11</span>
+      <span class="ficha-titulo">Potência de Potência</span>
+      <span class="ficha-check" id="check11">☐</span>
+      <span class="ficha-arrow" id="arrow11">▼</span>
+    </div>
+    <div class="ficha-body" id="body11">
+      <div class="regra"><h4>COMO FUNCIONA</h4><p>Potência dentro de potência → <strong>multiplica os expoentes</strong>.</p><p><code>(aᵐ)ⁿ = aᵐˣⁿ</code></p></div>
+      <div class="exemplo"><strong>Exemplo:</strong> [(−3)³]² = (−3)³ˣ² = (−3)⁶<br>Expoente 6 é <strong>par</strong> → resultado <strong>positivo</strong> = 729</div>
+      <div class="regra dica"><h4>💡 2 PASSOS</h4><p>1) Descubra o expoente final (multiplica)<br>2) Par ou ímpar? → define o sinal</p></div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota11" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei11" onclick="marcarEstudei(11)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha12">
+    <div class="ficha-header" onclick="toggleFicha(12)">
+      <span class="ficha-num">12</span>
+      <span class="ficha-titulo">Propriedades das Potências</span>
+      <span class="ficha-check" id="check12">☐</span>
+      <span class="ficha-arrow" id="arrow12">▼</span>
+    </div>
+    <div class="ficha-body" id="body12">
+      <div class="regra"><h4>3 REGRAS (MESMA BASE)</h4>
+        <table class="tabela-sinais">
+          <tr><th>Operação</th><th>Regra</th><th>Expoente</th></tr>
+          <tr><td>Multiplicação</td><td><code>aᵐ × aⁿ = aᵐ⁺ⁿ</code></td><td class="pos">SOMA</td></tr>
+          <tr><td>Divisão</td><td><code>aᵐ ÷ aⁿ = aᵐ⁻ⁿ</code></td><td class="neg">SUBTRAI</td></tr>
+          <tr><td>Pot. de Pot.</td><td><code>(aᵐ)ⁿ = aᵐˣⁿ</code></td><td style="color:var(--ambar);font-weight:700">MULTIPLICA</td></tr>
+        </table></div>
+      <div class="regra dica"><h4>💡 MACETE</h4><p><strong>M</strong>ultiplica → <strong>S</strong>oma exp. &nbsp;|&nbsp; <strong>D</strong>ivide → su<strong>B</strong>trai &nbsp;|&nbsp; <strong>P</strong>ot.de<strong>P</strong>ot. → multi<strong>P</strong>lica</p></div>
+      <div class="regra perigo"><h4>⚠️ ERROS COMUNS</h4><ul>
+        <li>"Expoente 1 → potência é 1" → <strong>FALSO</strong> (é igual à BASE: 5¹=5)</li>
+        <li>"Basta expoente par para ser positivo" → <strong>FALSO</strong> (só vale para base negativa)</li>
+        <li>"Na divisão de potências, subtrai as bases" → <strong>FALSO</strong> (subtrai os EXPOENTES, mantém a base)</li>
+      </ul></div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota12" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei12" onclick="marcarEstudei(12)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha13">
+    <div class="ficha-header" onclick="toggleFicha(13)">
+      <span class="ficha-num">13</span>
+      <span class="ficha-titulo">Raiz Quadrada</span>
+      <span class="ficha-check" id="check13">☐</span>
+      <span class="ficha-arrow" id="arrow13">▼</span>
+    </div>
+    <div class="ficha-body" id="body13">
+      <div class="regra"><h4>O QUE É</h4><p><code>√a = b</code> → <code>b × b = a</code>. "Qual número vezes ele mesmo dá a?"</p></div>
+      <div class="regra"><h4>RAÍZES PARA DECORAR</h4>
+        <div class="tabela-raizes">
+          <div class="raiz-item">√1 = 1</div><div class="raiz-item">√4 = 2</div><div class="raiz-item">√9 = 3</div>
+          <div class="raiz-item">√16 = 4</div><div class="raiz-item">√25 = 5</div><div class="raiz-item">√36 = 6</div>
+          <div class="raiz-item">√49 = 7</div><div class="raiz-item">√64 = 8</div><div class="raiz-item">√81 = 9</div>
+          <div class="raiz-item">√100 = 10</div><div class="raiz-item">√121 = 11</div><div class="raiz-item">√144 = 12</div>
+        </div></div>
+      <div class="regra dica"><h4>💡 RAIZ E POTÊNCIA SÃO OPOSTAS</h4><p>12² = 144, então √144 = 12. Uma desfaz a outra!</p><p><strong>Na prova:</strong> "Lado do terreno quadrado de 144 m²" → √144 = <strong>12 m</strong></p></div>
+      <div class="notas-area"><label>📝 Minhas anotações:</label><textarea id="nota13" onchange="salvar()" placeholder="Anote aqui..."></textarea></div>
+      <div class="estudei-btn" id="estudei13" onclick="marcarEstudei(13)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ATENÇÃO ESPECIAL: SOMATÓRIO ═══ -->
+<div class="secao">
+  <div class="secao-titulo alerta">🚨 ATENÇÃO ESPECIAL — FORMATO SOMATÓRIO</div>
+
+  <div class="alerta-box">
+    <div class="alerta-badge">⚠ TREINO OBRIGATÓRIO</div>
+    <div class="alerta-titulo">Como Funciona o Somatório</div>
+    <p style="font-size:14px;line-height:1.7;margin-bottom:12px;">Esse formato apareceu em <strong>TODAS as 3 provas</strong> (sempre nas 2 últimas). Funciona assim:</p>
+    <div class="regra" style="border-left-color:var(--ambar);"><h4 style="color:var(--ambar);">PASSO A PASSO</h4>
+      <p><strong>1)</strong> Várias afirmações com pesos: (01), (02), (04), (08), (16)</p>
+      <p><strong>2)</strong> Julgue cada uma: <strong>V</strong> ou <strong>F</strong>?</p>
+      <p><strong>3)</strong> Some APENAS os pesos das <strong>VERDADEIRAS</strong></p>
+      <p><strong>4)</strong> Essa soma é a resposta</p></div>
+    <div class="exemplo"><strong>Exemplo rápido:</strong><br>(01) V + (02) F + (04) V + (08) F + (16) V → 01+04+16 = <strong>21</strong></div>
+    <div class="regra dica" style="border-left-color:var(--ambar);"><h4 style="color:var(--ambar);">💡 DICA DE OURO</h4><p>Cada combinação gera soma <strong>única</strong>. Se errar UMA afirmação, a soma muda. Leia com <strong>muita calma</strong>!</p></div>
+  </div>
+
+  <div class="ficha" id="ficha14">
+    <div class="ficha-header" onclick="toggleFicha(14)">
+      <span class="ficha-num" style="background:var(--ambar-dim);color:var(--ambar);border-color:var(--ambar);">14</span>
+      <span class="ficha-titulo">🏋️ Treino Somatório — Adição e Subtração</span>
+      <span class="ficha-check" id="check14">☐</span>
+      <span class="ficha-arrow" id="arrow14">▼</span>
+    </div>
+    <div class="ficha-body" id="body14">
+      <div class="somatorio-pratica">
+        <h4>É correto afirmar que:</h4>
+        <div class="afirmacao"><span class="afirmacao-num">(01)</span><span class="afirmacao-texto">Qualquer número adicionado a zero resulta em zero.</span><div class="afirmacao-btns"><button onclick="selSom(1,0,'v',this)" id="s1_0v">V</button><button onclick="selSom(1,0,'f',this)" id="s1_0f">F</button></div></div>
+        <div class="afirmacao"><span class="afirmacao-num">(02)</span><span class="afirmacao-texto">Qualquer número adicionado a seu oposto resulta em zero.</span><div class="afirmacao-btns"><button onclick="selSom(1,1,'v',this)" id="s1_1v">V</button><button onclick="selSom(1,1,'f',this)" id="s1_1f">F</button></div></div>
+        <div class="afirmacao"><span class="afirmacao-num">(04)</span><span class="afirmacao-texto">Subtrair um número inteiro sempre reduzirá o valor inicial.</span><div class="afirmacao-btns"><button onclick="selSom(1,2,'v',this)" id="s1_2v">V</button><button onclick="selSom(1,2,'f',this)" id="s1_2f">F</button></div></div>
+        <div class="afirmacao"><span class="afirmacao-num">(08)</span><span class="afirmacao-texto">Subtrair zero não altera o valor inicial.</span><div class="afirmacao-btns"><button onclick="selSom(1,3,'v',this)" id="s1_3v">V</button><button onclick="selSom(1,3,'f',this)" id="s1_3f">F</button></div></div>
+        <div class="afirmacao"><span class="afirmacao-num">(16)</span><span class="afirmacao-texto">Subtrair de um número o seu oposto resultará sempre em zero.</span><div class="afirmacao-btns"><button onclick="selSom(1,4,'v',this)" id="s1_4v">V</button><button onclick="selSom(1,4,'f',this)" id="s1_4f">F</button></div></div>
+        <div class="soma-resultado"><span>Sua soma: <strong id="somaVal1">—</strong></span><button class="btn-conferir-soma" onclick="conferirSom(1)">Conferir</button></div>
+        <div id="fbSom1" class="feedback-soma"></div>
+      </div>
+      <div class="estudei-btn" id="estudei14" onclick="marcarEstudei(14)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+
+  <div class="ficha" id="ficha15">
+    <div class="ficha-header" onclick="toggleFicha(15)">
+      <span class="ficha-num" style="background:var(--ambar-dim);color:var(--ambar);border-color:var(--ambar);">15</span>
+      <span class="ficha-titulo">🏋️ Treino Somatório — Potenciação</span>
+      <span class="ficha-check" id="check15">☐</span>
+      <span class="ficha-arrow" id="arrow15">▼</span>
+    </div>
+    <div class="ficha-body" id="body15">
+      <div class="somatorio-pratica">
+        <h4>É correto afirmar que:</h4>
+        <div class="afirmacao"><span class="afirmacao-num">(01)</span><span class="afirmacao-texto">A multiplicação (−10)·(−10)·(−10)·(−10) pode ser escrita como (−10)⁴.</span><div class="afirmacao-btns"><button onclick="selSom(2,0,'v',this)" id="s2_0v">V</button><button onclick="selSom(2,0,'f',this)" id="s2_0f">F</button></div></div>
+        <div class="afirmacao"><span class="afirmacao-num">(02)</span><span class="afirmacao-texto">Quando o expoente é 1, a potência sempre é igual a 1.</span><div class="afirmacao-btns"><button onclick="selSom(2,1,'v',this)" id="s2_1v">V</button><button onclick="selSom(2,1,'f',this)" id="s2_1f">F</button></div></div>
+        <div class="afirmacao"><span class="afirmacao-num">(04)</span><span class="afirmacao-texto">Na potenciação (−8)²⁰, o expoente é 20 e a base é −8.</span><div class="afirmacao-btns"><button onclick="selSom(2,2,'v',this)" id="s2_2v">V</button><button onclick="selSom(2,2,'f',this)" id="s2_2f">F</button></div></div>
+        <div class="afirmacao"><span class="afirmacao-num">(08)</span><span class="afirmacao-texto">Para que a potência seja positiva, basta que o expoente seja um número par.</span><div class="afirmacao-btns"><button onclick="selSom(2,3,'v',this)" id="s2_3v">V</button><button onclick="selSom(2,3,'f',this)" id="s2_3f">F</button></div></div>
+        <div class="afirmacao"><span class="afirmacao-num">(16)</span><span class="afirmacao-texto">Todo número elevado a zero resulta em 1.</span><div class="afirmacao-btns"><button onclick="selSom(2,4,'v',this)" id="s2_4v">V</button><button onclick="selSom(2,4,'f',this)" id="s2_4f">F</button></div></div>
+        <div class="soma-resultado"><span>Sua soma: <strong id="somaVal2">—</strong></span><button class="btn-conferir-soma" onclick="conferirSom(2)">Conferir</button></div>
+        <div id="fbSom2" class="feedback-soma"></div>
+      </div>
+      <div class="estudei-btn" id="estudei15" onclick="marcarEstudei(15)">☐ Marquei como estudado</div>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center;color:var(--ciano);font-style:italic;padding:20px 0;border-top:1px solid var(--borda);margin-top:30px;font-size:13px;">
+  🎯 Centro de Operações — Revisão Matemática 7º Ano | Recuperação 1º Tri
+</div>
+</div>
+
+<script>
+const TOTAL_FICHAS=15,STORAGE_KEY='centroOps_revisao_mat_recup';
+let estado={estudadas:{},notas:{},fichasAbertas:{},somatorio:{}};
+
+function init(){
+  const s=localStorage.getItem(STORAGE_KEY);
+  if(s)try{estado=JSON.parse(s)}catch(e){}
+  for(let i=1;i<=TOTAL_FICHAS;i++){
+    if(estado.estudadas[i]){
+      document.getElementById('ficha'+i).classList.add('estudada');
+      const c=document.getElementById('check'+i);c.textContent='✅';c.classList.add('done');
+      const b=document.getElementById('estudei'+i);b.textContent='✅ Estudado!';b.classList.add('marcado');
+    }
+    if(estado.notas[i]){const t=document.getElementById('nota'+i);if(t)t.value=estado.notas[i];}
+    if(estado.fichasAbertas[i]){document.getElementById('body'+i).classList.add('aberta');document.getElementById('arrow'+i).classList.add('aberta');}
+  }
+  if(estado.somatorio){
+    for(const k in estado.somatorio){
+      const[ex,idx,vf]=k.split('_');
+      const btn=document.getElementById(`s${ex}_${idx}${vf}`);
+      if(btn)btn.classList.add(vf==='v'?'sel-v':'sel-f');
+    }
+    calcSoma(1);calcSoma(2);
+  }
+  atualizarProgresso();atualizarSaveInfo();
+}
+
+function toggleFicha(n){
+  const b=document.getElementById('body'+n),a=document.getElementById('arrow'+n);
+  b.classList.toggle('aberta');a.classList.toggle('aberta');
+  estado.fichasAbertas[n]=b.classList.contains('aberta');salvar();
+}
+
+function marcarEstudei(n){
+  const ficha=document.getElementById('ficha'+n),check=document.getElementById('check'+n),btn=document.getElementById('estudei'+n);
+  const m=!estado.estudadas[n];estado.estudadas[n]=m;
+  ficha.classList.toggle('estudada',m);check.textContent=m?'✅':'☐';check.classList.toggle('done',m);
+  btn.textContent=m?'✅ Estudado!':'☐ Marquei como estudado';btn.classList.toggle('marcado',m);
+  atualizarProgresso();salvar();
+}
+
+function atualizarProgresso(){
+  let c=0;for(let i=1;i<=TOTAL_FICHAS;i++)if(estado.estudadas[i])c++;
+  document.getElementById('progressoFill').style.width=Math.round(c/TOTAL_FICHAS*100)+'%';
+  document.getElementById('progressoTexto').textContent=`${c} / ${TOTAL_FICHAS} fichas estudadas`;
+}
+
+const somGab={
+  1:{resp:['f','v','f','v','f'],pesos:[1,2,4,8,16],correta:10,
+    expl:['(01) FALSA — Número + zero = ele mesmo, não zero. Ex: 5+0=5.',
+      '(02) VERDADEIRA — Número + oposto = zero. Ex: (+7)+(−7)=0.',
+      '(04) FALSA — Subtrair negativo pode AUMENTAR: 5−(−3)=8.',
+      '(08) VERDADEIRA — Tirar zero não muda nada: 5−0=5.',
+      '(16) FALSA — Subtrair o oposto dá o DOBRO: 5−(−5)=10, não zero.']},
+  2:{resp:['v','f','v','f','v'],pesos:[1,2,4,8,16],correta:21,
+    expl:['(01) VERDADEIRA — (−10) repetido 4 vezes = (−10)⁴.',
+      '(02) FALSA — Expoente 1 → resultado é a BASE, não 1. Ex: 5¹=5.',
+      '(04) VERDADEIRA — O parênteses inclui o sinal: base=−8, expoente=20.',
+      '(08) FALSA — Se a base for positiva, qualquer expoente dá positivo. A regra par/ímpar é só para base negativa.',
+      '(16) VERDADEIRA — Qualquer número ≠ 0 elevado a 0 = 1.']}
+};
+
+function selSom(ex,idx,vf,btn){
+  const o=vf==='v'?'f':'v',other=document.getElementById(`s${ex}_${idx}${o}`);
+  btn.classList.remove('sel-v','sel-f');other.classList.remove('sel-v','sel-f');
+  btn.classList.add(vf==='v'?'sel-v':'sel-f');
+  delete estado.somatorio[`${ex}_${idx}_${o}`];
+  estado.somatorio[`${ex}_${idx}_${vf}`]=true;
+  calcSoma(ex);salvar();
+}
+
+function calcSoma(ex){
+  const g=somGab[ex];let soma=0,todas=true;
+  for(let i=0;i<5;i++){
+    if(document.getElementById(`s${ex}_${i}v`).classList.contains('sel-v'))soma+=g.pesos[i];
+    else if(!document.getElementById(`s${ex}_${i}f`).classList.contains('sel-f'))todas=false;
+  }
+  document.getElementById('somaVal'+ex).textContent=(todas||soma>0)?soma:'—';
+}
+
+function conferirSom(ex){
+  const g=somGab[ex];
+  for(let i=0;i<5;i++){
+    if(!document.getElementById(`s${ex}_${i}v`).classList.contains('sel-v')&&!document.getElementById(`s${ex}_${i}f`).classList.contains('sel-f')){
+      const fb=document.getElementById('fbSom'+ex);fb.className='feedback-soma errado';fb.innerHTML='⚠️ Responda todas antes de conferir!';return;
+    }
+  }
+  let uSoma=0;
+  for(let i=0;i<5;i++)if(document.getElementById(`s${ex}_${i}v`).classList.contains('sel-v'))uSoma+=g.pesos[i];
+  const fb=document.getElementById('fbSom'+ex);let h='';
+  if(uSoma===g.correta){h=`<strong>✅ Parabéns! Soma correta: ${g.correta}</strong><br><br>`;fb.className='feedback-soma certo';}
+  else{h=`<strong>❌ Sua soma: ${uSoma} — Correta: ${g.correta}</strong><br><br>`;fb.className='feedback-soma errado';}
+  h+='<strong>Explicação:</strong><br>';g.expl.forEach(e=>{h+=e+'<br>';});fb.innerHTML=h;
+}
+
+function salvar(){
+  for(let i=1;i<=TOTAL_FICHAS;i++){const t=document.getElementById('nota'+i);if(t)estado.notas[i]=t.value;}
+  estado.lastSave=new Date().toISOString();
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(estado));atualizarSaveInfo();
+}
+
+function atualizarSaveInfo(){
+  const el=document.getElementById('saveInfo');
+  if(estado.lastSave){const d=new Date(estado.lastSave);el.textContent=`💾 Salvo: ${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR')}`;}
+}
+
+function exportar(){salvar();const b=new Blob([JSON.stringify(estado,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='progresso_revisao_mat_recup.json';a.click();}
+
+function importar(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=function(ev){try{estado=JSON.parse(ev.target.result);localStorage.setItem(STORAGE_KEY,JSON.stringify(estado));location.reload();}catch(er){alert('Arquivo inválido!');}};r.readAsText(f);}
+
+function zerar(){if(confirm('Tem certeza que quer apagar TODO o progresso?')){localStorage.removeItem(STORAGE_KEY);location.reload();}}
+
+init();
+</script>
+</body>
+</html>

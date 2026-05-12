@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 Centro de Operações — Kit de Recuperação Matemática</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #0d1421 0%, #0a101d 50%, #111b2e 100%);
+    color: #e0e8f0;
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; }
+
+  /* CAPA */
+  .capa {
+    background: linear-gradient(135deg, #0f1a2e 0%, #1a2a44 50%, #0d1626 100%);
+    border: 3px solid #00d4ff;
+    border-radius: 20px;
+    padding: 40px 30px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(0, 212, 255, 0.25);
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+  }
+  .capa::before {
+    content: "";
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 30px 30px;
+    animation: grid 25s linear infinite;
+  }
+  @keyframes grid {
+    from { transform: translate(0,0); }
+    to { transform: translate(-30px,-30px); }
+  }
+  .capa .badge-recup {
+    display: inline-block;
+    background: rgba(239, 35, 60, 0.2);
+    border: 1px solid #ef233c;
+    color: #fca5a5;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .capa .badge-mat {
+    display: inline-block;
+    background: rgba(0, 212, 255, 0.15);
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    color: #00d4ff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    margin-left: 8px;
+    position: relative;
+  }
+  .capa h1 {
+    font-size: 2.4em;
+    color: #fff;
+    text-shadow: 0 0 15px rgba(0, 212, 255, 0.5), 0 0 30px rgba(0, 212, 255, 0.3);
+    position: relative;
+    margin-bottom: 10px;
+  }
+  .capa .sub {
+    color: #ffb703;
+    font-size: 1.15em;
+    position: relative;
+    margin-bottom: 15px;
+    font-weight: 600;
+  }
+  .capa .narr {
+    color: #b0c4de;
+    font-size: 1em;
+    font-style: italic;
+    position: relative;
+    border-top: 1px dashed rgba(0, 212, 255, 0.3);
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+
+  /* INTRO */
+  .intro {
+    background: rgba(15, 26, 46, 0.7);
+    border: 2px solid #1e3050;
+    border-radius: 12px;
+    padding: 20px 25px;
+    margin-bottom: 25px;
+    backdrop-filter: blur(10px);
+  }
+  .intro h2 {
+    color: #00d4ff;
+    font-size: 1.3em;
+    margin-bottom: 10px;
+  }
+  .intro p { margin-bottom: 8px; }
+  .intro b { color: #ffb703; }
+
+  /* GRID DE MATERIAIS */
+  .materiais {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-bottom: 30px;
+  }
+
+  .card-material {
+    background: rgba(15, 26, 46, 0.7);
+    border: 2.5px solid;
+    border-radius: 15px;
+    padding: 22px 25px;
+    text-decoration: none;
+    color: #e0e8f0;
+    display: block;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+  .card-material:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0, 212, 255, 0.3);
+  }
+  .card-material::before {
+    content: "";
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+    transition: left 0.6s;
+  }
+  .card-material:hover::before { left: 100%; }
+
+  .card-1 { border-color: #00d4ff; }
+  .card-1 .card-titulo { color: #4dd9ff; }
+  .card-1:hover { border-color: #80e5ff; }
+
+  .card-2 { border-color: #ef233c; }
+  .card-2 .card-titulo { color: #f5616e; }
+  .card-2:hover { border-color: #f7949d; }
+
+  .card-3 { border-color: #ffb703; }
+  .card-3 .card-titulo { color: #ffc836; }
+  .card-3:hover { border-color: #ffda6a; }
+
+  .card-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .card-icone {
+    font-size: 2.5em;
+    flex-shrink: 0;
+  }
+  .card-titulo {
+    font-size: 1.4em;
+    font-weight: 900;
+    margin: 0;
+    flex: 1;
+    min-width: 200px;
+  }
+  .card-etiqueta {
+    background: rgba(255, 183, 3, 0.2);
+    color: #ffb703;
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 0.8em;
+    border: 1px solid #ffb703;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .card-descricao {
+    color: #b0c4de;
+    font-size: 1em;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+
+  .card-info {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    font-size: 0.9em;
+    color: #8899aa;
+  }
+  .card-info span {
+    background: rgba(0,0,0,0.3);
+    padding: 4px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(30, 48, 80, 0.6);
+  }
+
+  .card-acessar {
+    margin-top: 15px;
+    color: #fff;
+    font-weight: 700;
+    text-align: right;
+    font-size: 1em;
+  }
+  .card-acessar::after {
+    content: " →";
+    margin-left: 4px;
+    transition: margin 0.3s;
+  }
+  .card-material:hover .card-acessar::after {
+    margin-left: 12px;
+  }
+
+  /* AVISO */
+  .aviso {
+    background: rgba(255, 183, 3, 0.1);
+    border: 1.5px dashed #ffb703;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 25px;
+    color: #ffeaa7;
+    font-size: 0.95em;
+  }
+  .aviso b { color: #ffb703; }
+
+  /* DICA MÃE */
+  .dica-mae {
+    background: rgba(239, 35, 60, 0.08);
+    border: 2px solid rgba(239, 35, 60, 0.3);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 25px;
+  }
+  .dica-mae h2 {
+    color: #ef233c;
+    font-size: 1.2em;
+    margin-bottom: 10px;
+  }
+  .dica-mae p {
+    font-size: 0.95em;
+    margin-bottom: 6px;
+    color: #e0e8f0;
+  }
+  .dica-mae code {
+    background: rgba(239, 35, 60, 0.15);
+    color: #f5616e;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 1em;
+  }
+
+  /* RODAPÉ */
+  .rodape {
+    text-align: center;
+    color: #00d4ff;
+    font-style: italic;
+    padding: 20px;
+    border-top: 1px dashed rgba(0, 212, 255, 0.3);
+    margin-top: 20px;
+    font-size: 0.9em;
+  }
+
+  @media (max-width: 600px) {
+    .capa h1 { font-size: 1.6em; }
+    .card-titulo { font-size: 1.15em; }
+    .card-icone { font-size: 2em; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- CAPA -->
+  <div class="capa">
+    <div>
+      <span class="badge-recup">⚠ RECUPERAÇÃO</span>
+      <span class="badge-mat">📐 MATEMÁTICA</span>
+    </div>
+    <h1>🎯 Centro de Operações</h1>
+    <div class="sub">Kit de Recuperação — Matemática — 1º Trimestre</div>
+    <div class="narr">Revisão focada no que caiu nas 3 provas mensais. Dois materiais interativos + treino extra de problemas para imprimir. Bora recuperar, jovem aprendiz! 💪</div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="intro">
+    <h2>📜 Como funciona este kit</h2>
+    <p>Este é um <b>kit de recuperação</b> para a prova de Matemática do 7º ano (1º Trimestre). Cobre tudo que foi cobrado nas 3 provas mensais:</p>
+    <p>📡 <b>Números inteiros</b> (conceitos, reta numérica, módulo, oposto)</p>
+    <p>⚙️ <b>Operações com inteiros</b> (soma, subtração, multiplicação, divisão, expressões)</p>
+    <p>🔋 <b>Potenciação e raiz quadrada</b> (regras, propriedades, sinais)</p>
+    <p>🚨 <b>Formato somatório</b> (apareceu em TODAS as provas — treino especial incluído)</p>
+    <p style="margin-top:10px;">São <b>2 materiais interativos + 1 PDF</b> para imprimir. Comece pelo Resumo, depois faça o Simulado, e use o PDF como treino extra.</p>
+  </div>
+
+  <!-- AVISO SALVAMENTO -->
+  <div class="aviso">
+    💾 <b>Sobre o salvamento:</b> o progresso fica salvo no <b>navegador específico</b> que você está usando (Chrome do celular ≠ Chrome do computador). Para mover o progresso entre dispositivos, use os botões "📥 Exportar" e "📤 Importar" dentro de cada material.
+  </div>
+
+  <!-- MATERIAIS -->
+  <div class="materiais">
+
+    <a href="resumo_revisao_matematica.html" class="card-material card-1">
+      <div class="card-cabecalho">
+        <div class="card-icone">📡</div>
+        <div class="card-titulo">Resumo de Revisão</div>
+        <div class="card-etiqueta">⭐ COMECE AQUI</div>
+      </div>
+      <div class="card-descricao">
+        15 fichas organizadas por tema (não por capítulo) com todas as regras, macetes, armadilhas das provas e exercícios práticos de somatório. Marque cada ficha como "estudada" e acompanhe o progresso.
+      </div>
+      <div class="card-info">
+        <span>⏱️ 30-45 min</span>
+        <span>📋 15 fichas</span>
+        <span>🏋️ 2 treinos de somatório</span>
+        <span>📝 Campo de anotações</span>
+      </div>
+      <div class="card-acessar">Abrir o briefing</div>
+    </a>
+
+    <a href="simulado_recuperacao_matematica.html" class="card-material card-2">
+      <div class="card-cabecalho">
+        <div class="card-icone">📋</div>
+        <div class="card-titulo">Simulado Interativo</div>
+        <div class="card-etiqueta">⚔️ TESTE FINAL</div>
+      </div>
+      <div class="card-descricao">
+        30 questões originais no estilo da Profª Karine: múltipla escolha com cálculos, problemas contextualizados e 6 questões de somatório (o dobro da prova real, para treinar bastante). Gabarito comentado com código de liberação.
+      </div>
+      <div class="card-info">
+        <span>⏱️ 50-70 min</span>
+        <span>📋 30 questões</span>
+        <span>📊 6 somatórios</span>
+        <span>🔒 Código SIM-</span>
+      </div>
+      <div class="card-acessar">Iniciar o simulado</div>
+    </a>
+
+    <a href="problemas_contextualizados.pdf" class="card-material card-3">
+      <div class="card-cabecalho">
+        <div class="card-icone">🖨️</div>
+        <div class="card-titulo">Problemas para Imprimir</div>
+        <div class="card-etiqueta">📄 PDF EXTRA</div>
+      </div>
+      <div class="card-descricao">
+        5 problemas contextualizados com espaço para cálculos — mergulho, loja, mesada, elevador e temperatura. Gabarito comentado na página 2. Imprima e treine no papel, como na prova real!
+      </div>
+      <div class="card-info">
+        <span>⏱️ 15-20 min</span>
+        <span>📋 5 problemas</span>
+        <span>🖨️ Para imprimir</span>
+        <span>✅ Gabarito pág. 2</span>
+      </div>
+      <div class="card-acessar">Abrir o PDF</div>
+    </a>
+
+  </div>
+
+  <!-- DICA PARA A MÃE -->
+  <div class="dica-mae">
+    <h2>🔐 Dica para a mãe (Ana)</h2>
+    <p>O <b>Simulado Interativo</b> tem um sistema de código de liberação para o gabarito. Após responder todas as 30 questões e enviar, o sistema gera um código no formato <code>SIM-XX-REC</code> (onde XX é o número de acertos).</p>
+    <p>O gabarito fica <b>bloqueado</b> até que esse código seja digitado. A ideia é que ela te mostre o código, você confira a nota, e aí libere o gabarito para ela estudar os erros.</p>
+    <p>O <b>Resumo de Revisão</b> não tem código — é material de estudo livre.</p>
+    <p>O <b>PDF</b> tem gabarito na página 2 — se quiser, imprima só a página 1 e guarde o gabarito.</p>
+  </div>
+
+  <!-- RODAPÉ -->
+  <div class="rodape">
+    🎯 Centro de Operações — Kit de Recuperação Matemática 7º Ano | 1º Trimestre
+  </div>
+
+</div>
+
+</body>
+</html>

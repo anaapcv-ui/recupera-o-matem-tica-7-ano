@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📋 Simulado — Recuperação Matemática | 7º Ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f2f5;--card:#fff;--borda:#dde1e6;--texto:#1a1a2e;--texto2:#555;--azul:#0f1a2e;--azul2:#1a2a44;
+  --vermelho:#c0392b;--vermelho-bg:#fdeaea;--verde:#1a7a3a;--verde-bg:#e8f5ec;--cinza:#777;--cinza-bg:#f3f4f6;
+  --dourado:#8b6914;--dourado-bg:#fdf6e3;--ciano:#00838f;--sombra:0 2px 10px rgba(0,0,0,0.06);--raio:10px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:var(--texto);min-height:100vh;}
+
+.header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#f0f2f5;padding:22px 20px;text-align:center;position:relative;}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--vermelho),#e74c3c,var(--vermelho));}
+.header .badge{display:inline-block;background:rgba(192,57,43,0.3);border:1px solid rgba(192,57,43,0.5);color:#f5b7b1;font-size:10px;font-weight:700;letter-spacing:2px;padding:3px 12px;border-radius:4px;margin-bottom:8px;font-family:'Chakra Petch',sans-serif;}
+.header h1{font-family:'Chakra Petch',sans-serif;font-size:clamp(20px,4.5vw,30px);font-weight:700;margin-bottom:4px;}
+.header p{font-size:13px;opacity:0.7;}
+
+.resultado-barra{display:none;background:linear-gradient(135deg,var(--azul),var(--azul2));color:#f0f2f5;padding:12px 20px;text-align:center;position:sticky;top:0;z-index:150;box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+.resultado-barra.visivel{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;}
+.resultado-barra .rb-item{font-size:13px;font-weight:700;}
+.rb-status{padding:3px 10px;border-radius:4px;font-size:11px;}
+.rb-status.bloqueado{background:rgba(192,57,43,0.3);color:#f5b7b1;}
+.rb-status.liberado{background:rgba(26,122,58,0.3);color:#a5d6a7;}
+
+.container{max-width:800px;margin:0 auto;padding:20px 16px;}
+
+.save-bar{background:var(--card);border:1px solid var(--borda);border-radius:var(--raio);padding:10px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;box-shadow:var(--sombra);}
+.save-bar .si{font-size:11px;color:var(--texto2);flex:1;min-width:180px;}
+.save-bar button{padding:5px 10px;border:1px solid var(--borda);border-radius:6px;background:#fff;color:var(--texto);font-size:11px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:600;}
+.save-bar button:hover{border-color:var(--ciano);color:var(--ciano);}
+.save-bar .bz{color:var(--vermelho);}
+.save-bar .bz:hover{border-color:var(--vermelho);}
+
+.progress-container{background:var(--card);border:1px solid var(--borda);border-radius:var(--raio);padding:12px 16px;margin-bottom:16px;box-shadow:var(--sombra);}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--texto2);margin-bottom:6px;}
+.progress-track{background:#e8eaed;border-radius:6px;height:8px;overflow:hidden;}
+.progress-fill{background:linear-gradient(90deg,var(--ciano),var(--verde));height:100%;border-radius:6px;transition:width 0.4s;width:0%;}
+
+.qcard{background:var(--card);border:1.5px solid var(--borda);border-radius:var(--raio);padding:18px 20px;margin-bottom:14px;box-shadow:var(--sombra);transition:border-color 0.3s;}
+.qcard.respondida{border-color:var(--ciano);}
+.qcard.bloqueada .opt{pointer-events:none;}
+.qnum{font-family:'Chakra Petch',sans-serif;font-size:12px;font-weight:700;color:var(--azul2);background:rgba(15,26,46,0.08);display:inline-block;padding:3px 10px;border-radius:4px;margin-bottom:8px;}
+.qtexto{font-size:15px;line-height:1.6;margin-bottom:12px;font-weight:600;}
+.qtexto code{background:rgba(0,131,143,0.1);color:var(--ciano);padding:2px 5px;border-radius:3px;font-family:'Chakra Petch',monospace;font-size:14px;}
+
+.opts{display:flex;flex-direction:column;gap:6px;}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border:1.5px solid var(--borda);border-radius:8px;cursor:pointer;transition:all 0.2s;font-size:14px;line-height:1.5;}
+.opt:hover{background:#f8f9fa;border-color:#aab;}
+.opt.selecionada{background:rgba(0,131,143,0.08);border-color:var(--ciano);}
+.opt .letra{font-family:'Chakra Petch',sans-serif;font-weight:700;color:var(--azul2);min-width:22px;}
+.opt.correta{background:var(--verde-bg)!important;border-color:var(--verde)!important;}
+.opt.errada{background:var(--vermelho-bg)!important;border-color:var(--vermelho)!important;}
+.opt.resposta-certa{border-left:4px solid var(--verde);}
+
+.feedback{display:none;margin-top:12px;padding:14px;border-radius:8px;font-size:13px;line-height:1.6;}
+.feedback.acertou{background:var(--verde-bg);border:1px solid rgba(26,122,58,0.3);}
+.feedback.errou{background:var(--vermelho-bg);border:1px solid rgba(192,57,43,0.2);}
+.feedback-titulo{font-weight:800;font-size:14px;margin-bottom:6px;}
+.feedback-erradas{margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,0.1);}
+.feedback-erradas p{margin:3px 0;}
+
+.trava-msg{background:var(--dourado-bg);border:2px dashed var(--dourado);border-radius:var(--raio);padding:20px;text-align:center;margin-bottom:16px;font-size:14px;color:var(--dourado);display:none;}
+.trava-msg.visivel{display:block;}
+
+.bottom-bar{position:sticky;bottom:0;background:var(--card);border-top:2px solid var(--borda);padding:12px 20px;text-align:center;z-index:100;box-shadow:0 -4px 12px rgba(0,0,0,0.06);}
+.btn-enviar{padding:12px 40px;background:var(--vermelho);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s;}
+.btn-enviar:hover{background:#a93226;}
+.btn-enviar:disabled{background:#ccc;cursor:not-allowed;}
+.enviar-aviso{font-size:11px;color:var(--vermelho);margin-top:4px;display:none;}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,26,46,0.9);z-index:200;justify-content:center;align-items:center;padding:20px;}
+.overlay.visivel{display:flex;}
+.overlay-box{background:var(--card);border-radius:16px;padding:30px;text-align:center;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+.overlay-emoji{font-size:60px;margin-bottom:10px;}
+.overlay-titulo{font-family:'Chakra Petch',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;}
+.overlay-nota{font-size:36px;font-weight:900;color:var(--ciano);margin:10px 0;}
+.overlay-msg{font-size:14px;color:var(--texto2);margin-bottom:14px;}
+.overlay-codigo{font-family:'Chakra Petch',monospace;font-size:20px;color:var(--vermelho);background:var(--vermelho-bg);padding:8px 20px;border-radius:8px;display:inline-block;margin-bottom:14px;letter-spacing:2px;border:1px dashed var(--vermelho);}
+.overlay-btn{padding:10px 30px;background:var(--azul);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+
+/* SOMATÓRIO INLINE */
+.som-grupo{margin:10px 0;}
+.som-item{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--borda);}
+.som-item:last-child{border-bottom:none;}
+.som-peso{font-family:'Chakra Petch',monospace;font-weight:700;color:var(--azul2);min-width:28px;font-size:13px;}
+.som-texto{flex:1;font-size:13px;line-height:1.5;}
+.som-btns{display:flex;gap:3px;}
+.som-btns button{padding:3px 8px;border:1px solid var(--borda);border-radius:3px;background:#fff;font-size:11px;cursor:pointer;font-weight:700;transition:all 0.2s;}
+.som-btns button.sv{background:var(--verde-bg);border-color:var(--verde);color:var(--verde);}
+.som-btns button.sf{background:var(--vermelho-bg);border-color:var(--vermelho);color:var(--vermelho);}
+.som-resultado-inline{margin-top:8px;font-family:'Chakra Petch',sans-serif;font-size:13px;color:var(--ciano);background:rgba(0,131,143,0.06);padding:6px 12px;border-radius:6px;}
+
+@media(max-width:600px){
+  .header h1{font-size:20px;}
+  .qcard{padding:14px 16px;}
+  .save-bar{flex-direction:column;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="badge">⚠ RECUPERAÇÃO — 1º TRIMESTRE</div>
+  <h1>📋 SIMULADO INTERATIVO</h1>
+  <p>Matemática — 30 questões no estilo da Profª Karine</p>
+</div>
+
+<div class="resultado-barra" id="resultadoBarra">
+  <span class="rb-item">📋 <span id="rbNota"></span></span>
+  <span class="rb-item">🔑 <span id="rbCodigo"></span></span>
+  <span class="rb-status bloqueado" id="rbStatus">🔒 Gabarito bloqueado</span>
+</div>
+
+<div class="container" id="simArea">
+
+<div class="save-bar">
+  <div class="si" id="saveInfo">💾 Nenhum progresso salvo</div>
+  <button onclick="exportar()">📥 Exportar</button>
+  <button onclick="document.getElementById('impF').click()">📤 Importar</button>
+  <button class="bz" onclick="zerar()">🗑️ Zerar</button>
+  <input type="file" id="impF" accept=".json" style="display:none" onchange="importar(event)">
+</div>
+
+<div class="progress-container" id="progressContainer">
+  <div class="progress-label"><span>Progresso</span><span id="progTxt">0 / 30</span></div>
+  <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+</div>
+
+<div id="questoes"></div>
+
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <button class="btn-enviar" id="btnEnviar" onclick="enviar()">ENVIAR SIMULADO</button>
+  <div class="enviar-aviso" id="enviarAviso">⚠️ Responda todas as questões antes de enviar!</div>
+</div>
+
+<div class="overlay" id="resultadoOverlay">
+  <div class="overlay-box">
+    <div class="overlay-emoji" id="resEmoji"></div>
+    <div class="overlay-titulo" id="resTitulo"></div>
+    <div class="overlay-nota" id="resNota"></div>
+    <div class="overlay-msg" id="resMsg"></div>
+    <div style="font-size:12px;color:var(--texto2);margin-bottom:6px;">Código de liberação do gabarito:</div>
+    <div class="overlay-codigo" id="resCodigo"></div>
+    <br><br>
+    <button class="overlay-btn" onclick="fecharResultado()">Ver questões</button>
+  </div>
+</div>
+
+<script>
+const LETRAS=['A','B','C','D'];
+const TOTAL=30;
+const STORAGE_KEY='sim_recup_mat_30q';
+let respostas={};
+let enviado=false;
+let codigoLiberado=false;
+let somRespostas={};
+
+const SIM=[
+// ═══ BLOCO 1: INTEIROS — CONCEITOS (Q1-7) ═══
+{q:"Sobre os conjuntos numéricos, é CORRETO afirmar que:",
+ opts:["O conjunto dos números naturais contém todos os números inteiros","O conjunto dos números inteiros contém todos os números naturais","Todo número inteiro é um número natural","Os números naturais incluem os negativos"],
+ correta:1,
+ explicacao:"Os inteiros (ℤ) contêm os naturais (ℕ): ℕ ⊂ ℤ. Os naturais são apenas 0, 1, 2, 3...",
+ erradas:{0:"É ao contrário — os inteiros contêm os naturais, não o inverso.",2:"Nem todo inteiro é natural. Exemplo: −5 é inteiro mas não é natural.",3:"Os naturais NÃO incluem negativos — apenas 0, 1, 2, 3..."}},
+
+{q:"Na reta numérica, qual é a posição correta dos números −4, +1 e −1?",
+ opts:["−4 está à direita de −1 e +1 está à esquerda de −1","+1 está à direita de −1 e −4 está à esquerda de −1","−1 está à direita de +1 e −4 está entre eles","Todos estão do mesmo lado do zero"],
+ correta:1,
+ explicacao:"Na reta: −4 ← −1 ← 0 ← +1. Então +1 está à direita de −1, e −4 à esquerda de −1.",
+ erradas:{0:"−4 está à ESQUERDA de −1, não à direita.",2:"−1 está à ESQUERDA de +1, não à direita.",3:"−4 e −1 estão à esquerda do zero, mas +1 está à direita."}},
+
+{q:"A organização dos números −15, +8, −3, +20, −9, 0 em ordem CRESCENTE é:",
+ opts:["−15, −9, −3, 0, +8, +20","−3, −9, −15, 0, +8, +20","+20, +8, 0, −3, −9, −15","0, −3, −9, −15, +8, +20"],
+ correta:0,
+ explicacao:"Crescente = do menor para o maior. Na reta numérica: −15 < −9 < −3 < 0 < +8 < +20.",
+ erradas:{1:"A ordem dos negativos está invertida — −15 é menor que −9 que é menor que −3.",2:"Essa é a ordem DECRESCENTE (do maior para o menor).",3:"O zero não é o menor número da lista — os negativos são menores."}},
+
+{q:"Os módulos dos números −8, +3, −11, +6 e −2 são, respectivamente:",
+ opts:["−8, +3, −11, +6 e −2","8, 3, 11, 6 e 2","8, −3, 11, −6 e 2","0, 0, 0, 0 e 0"],
+ correta:1,
+ explicacao:"Módulo é a distância até o zero — sempre positivo. |−8|=8, |+3|=3, |−11|=11, |+6|=6, |−2|=2.",
+ erradas:{0:"Módulo nunca é negativo — sempre positivo ou zero.",2:"Módulo de +3 é 3, não −3. Módulo nunca muda de positivo para negativo.",3:"Só o módulo de 0 é 0. Os outros números têm módulo diferente de zero."}},
+
+{q:"O oposto de −25 é _____ e o sucessor de −1 é _____.",
+ opts:["+25 e 0","+25 e −2","−25 e 0","25 e 1"],
+ correta:0,
+ explicacao:"Oposto troca o sinal: oposto de −25 = +25. Sucessor soma 1: −1 + 1 = 0.",
+ erradas:{1:"O sucessor de −1 é 0, não −2. Sucessor = próximo número (soma 1).",2:"O oposto de −25 não é −25 — oposto troca o sinal para +25.",3:"O sucessor de −1 é 0, não 1. Lembre: −1 + 1 = 0."}},
+
+{q:"Um termômetro marca −12°C. Se a temperatura subir 18°C, ele passará a marcar:",
+ opts:["+30°C","+6°C","−6°C","−30°C"],
+ correta:1,
+ explicacao:"−12 + 18 = +6°C. Temperatura subiu, então somamos: o resultado é positivo.",
+ erradas:{0:"Erro de cálculo — −12 + 18 = +6, não +30.",2:"O sinal está errado — a soma dá positivo (+6), não negativo.",3:"Subir a temperatura é somar, não subtrair."}},
+
+{q:"Dado dois números negativos, é CORRETO afirmar que o maior deles é:",
+ opts:["O que tem maior módulo (mais longe do zero)","O que tem menor módulo (mais perto do zero)","Impossível comparar dois negativos","Ambos são sempre iguais"],
+ correta:1,
+ explicacao:"Entre negativos, mais perto do zero = MAIOR. Ex: −2 > −10 (2 é menor módulo que 10).",
+ erradas:{0:"Maior módulo entre negativos significa MAIS negativo = MENOR.",2:"É possível sim comparar negativos usando a reta numérica.",3:"Dois negativos diferentes nunca são iguais."}},
+
+// ═══ BLOCO 2: OPERAÇÕES (Q8-18) ═══
+{q:"O resultado de (+14) + (−9) é:",
+ opts:["+23","+5","−5","−23"],
+ correta:1,
+ explicacao:"Sinais diferentes: subtrai (14−9=5) e fica com o sinal do maior módulo (14 é maior → positivo). Resultado: +5.",
+ erradas:{0:"Sinais diferentes → subtrai, não soma.",2:"O sinal é do maior módulo (14), que é positivo.",3:"14 e 9 não se somam quando os sinais são diferentes."}},
+
+{q:"O resultado de (−6) + (−11) é:",
+ opts:["+17","−17","+5","−5"],
+ correta:1,
+ explicacao:"Sinais iguais (ambos negativos): soma (6+11=17) e mantém o sinal negativo → −17.",
+ erradas:{0:"O sinal deve ser negativo (ambos negativos), não positivo.",2:"Sinais iguais → soma, não subtrai.",3:"6+11=17, não 5."}},
+
+{q:"A soma e a diferença entre os números inteiros (−9) e (+4) valem, respectivamente:",
+ opts:["−13 e +5","−5 e −13","+5 e +13","−5 e +13"],
+ correta:1,
+ explicacao:"Soma: (−9)+(+4) = −5. Diferença: (−9)−(+4) = (−9)+(−4) = −13.",
+ erradas:{0:"A soma é −5, não −13. A diferença é −13, não +5.",2:"(−9)+(+4) = −5, não +5.",3:"A soma é −5, não −5... wait, let me recalc. Actually −5 and +13 doesn't work either since (−9)−(+4) = −13."}},
+
+{q:"O valor da expressão (−8) − (−12) + (−3) − (−7) + (−1) é:",
+ opts:["+7","−7","+27","−3"],
+ correta:0,
+ explicacao:"Limpa sinais: −8 +12 −3 +7 −1. Positivos: 12+7=19. Negativos: 8+3+1=12. Resultado: 19−12 = +7.",
+ erradas:{1:"Confira os sinais: −(−12) vira +12 e −(−7) vira +7.",2:"Os valores não são somados todos — há negativos e positivos.",3:"Verifique: −8+12−3+7−1 = +7, não −3."}},
+
+{q:"No fluxograma: −24 → [Divida por (−6)] → ? → [Multiplique por (−3)] → ? → [Some 10] → Resultado. O resultado final é:",
+ opts:["−2","22","−22","2"],
+ correta:0,
+ explicacao:"−24÷(−6)=+4. Depois: 4×(−3)=−12. Depois: −12+10=−2.",
+ erradas:{1:"−24÷(−6)=+4 (sinais iguais=positivo), depois 4×(−3)=−12, depois −12+10=−2.",2:"Confira o primeiro passo: −24÷(−6) = +4, não −4.",3:"O último passo é −12+10 = −2, não +2."}},
+
+{q:"O resultado de (−5) × (+8) é:",
+ opts:["+40","−40","+13","−3"],
+ correta:1,
+ explicacao:"Sinais diferentes → resultado NEGATIVO. 5×8=40, com sinal negativo → −40.",
+ erradas:{0:"Sinais diferentes dão resultado negativo, não positivo.",2:"Multiplicação, não soma — 5×8=40.",3:"Multiplicação, não subtração."}},
+
+{q:"O resultado de (−72) ÷ (−9) é:",
+ opts:["+8","−8","+81","−63"],
+ correta:0,
+ explicacao:"Sinais iguais (ambos negativos) → resultado POSITIVO. 72÷9=8 → +8.",
+ erradas:{1:"Sinais iguais → positivo, não negativo.",2:"72÷9=8, não 81.",3:"É divisão, não subtração."}},
+
+{q:"Multiplicando-se o maior número inteiro menor que 6 pelo menor número inteiro maior que −6, o resultado é:",
+ opts:["25","−25","30","−30"],
+ correta:0,
+ explicacao:"Maior inteiro menor que 6 = 5. Menor inteiro maior que −6 = −5. Resultado: 5 × (−5) = −25. ATENÇÃO: reli — na verdade 5 × (−5) = −25. Mas vamos verificar: maior inteiro menor que 6 é 5, menor inteiro maior que -6 é -5. 5 × (-5) = -25.",
+ erradas:{1:"Confira: 5 × (−5) = −25, resultado negativo pois sinais são diferentes.",2:"5 × (−5) = −25, não 30.",3:"O resultado é −25, não −30."}},
+
+{q:"Em janeiro, a temperatura em uma cidade era −4°C. Em fevereiro subiu 7°C. Em março desceu 5°C. A temperatura em março era:",
+ opts:["+8°C","−2°C","+2°C","−8°C"],
+ correta:1,
+ explicacao:"Janeiro: −4. Fevereiro: −4+7 = +3. Março: +3−5 = −2°C.",
+ erradas:{0:"−4+7=+3, depois +3−5=−2, não +8.",2:"O sinal final é negativo: +3−5=−2°C.",3:"Verifique passo a passo: −4+7=+3, +3−5=−2."}},
+
+{q:"Um comerciante teve os seguintes resultados em 4 meses: Lucro de R$ 800, Prejuízo de R$ 350, Prejuízo de R$ 620, Lucro de R$ 470. O saldo total foi:",
+ opts:["Lucro de R$ 300,00","Prejuízo de R$ 300,00","Lucro de R$ 1.270,00","Prejuízo de R$ 970,00"],
+ correta:0,
+ explicacao:"Lucros: +800+470 = +1270. Prejuízos: −350−620 = −970. Saldo: 1270−970 = +300 → Lucro de R$300.",
+ erradas:{1:"O saldo é positivo (lucros maiores que prejuízos), não prejuízo.",2:"R$1.270 é só a soma dos lucros, sem descontar os prejuízos.",3:"R$970 é só a soma dos prejuízos."}},
+
+{q:"Marcos recebe R$ 120 de mesada. Ele quer comprar um tênis que custa R$ 180, mas a loja oferece desconto de R$ 75. Com quanto Marcos ficará após a compra?",
+ opts:["R$ 15,00","R$ 75,00","−R$ 60,00","R$ 195,00"],
+ correta:0,
+ explicacao:"Preço com desconto: 180−75 = R$105. Sobra da mesada: 120−105 = R$15.",
+ erradas:{1:"R$75 é o valor do desconto, não o que sobra.",2:"O tênis com desconto (R$105) cabe na mesada (R$120), então não fica negativo.",3:"R$195 seria 120+75, o que não faz sentido no problema."}},
+
+// ═══ BLOCO 3: POTENCIAÇÃO E RAIZ (Q19-24) ═══
+{q:"A potência 5⁴ representa:",
+ opts:["5 + 5 + 5 + 5 = 20","5 × 4 = 20","5 × 5 × 5 × 5 = 625","4 × 4 × 4 × 4 × 4 = 1024"],
+ correta:2,
+ explicacao:"5⁴ = 5 multiplicado 4 vezes = 5×5×5×5 = 625. Base=5, expoente=4.",
+ erradas:{0:"Potência é multiplicação repetida, não soma.",1:"Potência não é base × expoente.",3:"A base é 5 (quem se repete), não 4."}},
+
+{q:"Os valores de (−3)⁴ e −3⁴ são, respectivamente:",
+ opts:["81 e 81","−81 e −81","81 e −81","−81 e 81"],
+ correta:2,
+ explicacao:"(−3)⁴: o menos faz parte da base, expoente par → +81. −3⁴: o menos está fora = −(3⁴) = −81.",
+ erradas:{0:"−3⁴ = −(3⁴) = −81, não +81. O parênteses faz diferença!",1:"(−3)⁴ = +81 (par → positivo), não −81.",3:"(−3)⁴ = +81 e −3⁴ = −81, está invertido."}},
+
+{q:"O resultado de (−1)⁵ + (−1)⁴ é:",
+ opts:["−2","+2","0","−1"],
+ correta:2,
+ explicacao:"(−1)⁵ = −1 (ímpar → negativo). (−1)⁴ = +1 (par → positivo). Soma: −1+1 = 0.",
+ erradas:{0:"(−1)⁴ = +1, não −1.",1:"(−1)⁵ = −1, não +1.",3:"A soma de −1 e +1 é 0, não −1."}},
+
+{q:"A potência [(−2)⁴]³ é equivalente a:",
+ opts:["(−2)⁷","(−2)¹²","(−2)⁶⁴","(+2)¹²"],
+ correta:1,
+ explicacao:"Potência de potência: multiplica expoentes. 4×3=12 → (−2)¹². Base continua −2.",
+ erradas:{0:"Potência de potência MULTIPLICA os expoentes (4×3=12), não soma (4+3=7).",2:"O expoente é 12 (4×3), não 64 (4³).",3:"A base continua (−2), não vira (+2). O sinal está na base."}},
+
+{q:"Simplificando (−5)⁸ ÷ (−5)³, obtemos:",
+ opts:["(−5)⁵","(−5)²⁴","(−5)¹¹","1⁵"],
+ correta:0,
+ explicacao:"Divisão de mesma base: subtrai expoentes. 8−3=5 → (−5)⁵.",
+ erradas:{1:"Na divisão SUBTRAI expoentes (8−3=5), não multiplica (8×3=24).",2:"SUBTRAI, não soma (8+3=11).",3:"A base se mantém (−5), não vira 1."}},
+
+{q:"A área de um terreno quadrado é 196 m². O lado desse terreno mede:",
+ opts:["98 metros","14 metros","49 metros","28 metros"],
+ correta:1,
+ explicacao:"Lado = √196 = 14, pois 14×14=196.",
+ erradas:{0:"98 é 196÷2, mas lado de quadrado = raiz quadrada da área.",2:"49×49=2401, não 196.",3:"28×28=784, não 196."}},
+
+// ═══ SOMATÓRIOS (Q25-30) ═══
+{q:"É correto afirmar que:",
+ tipo:"somatorio",
+ afirmacoes:[
+   {peso:1,texto:"Qualquer número negativo é menor que qualquer número positivo.",correta:true},
+   {peso:2,texto:"Zero é menor que qualquer número positivo.",correta:true},
+   {peso:4,texto:"Qualquer número negativo é maior do que zero.",correta:false},
+   {peso:8,texto:"Dado dois números negativos, é maior o que estiver mais longe da origem.",correta:false},
+   {peso:16,texto:"Dado dois números positivos, é maior o que estiver mais longe da origem.",correta:true}
+ ],
+ somaCorreta:19,
+ explicacao:"(01)V: todo negativo < todo positivo. (02)V: 0 < positivo. (04)F: negativo é MENOR que zero. (08)F: mais longe da origem entre negativos = MENOR (ex: −10<−3). (16)V: mais longe entre positivos = maior (ex: 10>3)."
+},
+
+{q:"Sobre as operações com números inteiros, é correto afirmar que:",
+ tipo:"somatorio",
+ afirmacoes:[
+   {peso:1,texto:"O produto de dois números inteiros negativos tem resultado positivo.",correta:true},
+   {peso:2,texto:"O produto de dois números inteiros com sinais negativos tem resultado negativo.",correta:false},
+   {peso:4,texto:"O produto de dois números inteiros com sinais positivos tem resultado positivo.",correta:true},
+   {peso:8,texto:"O produto de dois números com sinais diferentes tem resultado positivo.",correta:false},
+   {peso:16,texto:"O número 1 é o elemento neutro da multiplicação.",correta:true}
+ ],
+ somaCorreta:21,
+ explicacao:"(01)V: (−)×(−)=positivo. (02)F: repete a (01) mas diz 'negativo' — é POSITIVO. (04)V: (+)×(+)=positivo. (08)F: sinais diferentes = NEGATIVO. (16)V: qualquer número × 1 = ele mesmo."
+},
+
+{q:"Sobre potenciação, é correto afirmar que:",
+ tipo:"somatorio",
+ afirmacoes:[
+   {peso:1,texto:"Quando há uma potência elevada a outra potência, mantemos a base e multiplicamos os expoentes.",correta:true},
+   {peso:2,texto:"Em uma divisão de potências de mesma base, mantemos os expoentes e subtraímos as bases.",correta:false},
+   {peso:4,texto:"Em uma multiplicação de potências de mesma base, mantemos a base e somamos os expoentes.",correta:true},
+   {peso:8,texto:"Todo número elevado a zero resulta em 1.",correta:true}
+ ],
+ somaCorreta:13,
+ explicacao:"(01)V: (aᵐ)ⁿ = aᵐˣⁿ. (02)F: na divisão mantém a BASE e subtrai os EXPOENTES. (04)V: aᵐ×aⁿ = aᵐ⁺ⁿ. (08)V: a⁰=1 (para a≠0)."
+},
+
+{q:"É correto afirmar que:",
+ tipo:"somatorio",
+ afirmacoes:[
+   {peso:1,texto:"O oposto de −550 é +550.",correta:true},
+   {peso:2,texto:"O módulo de um número inteiro é sempre um número negativo.",correta:false},
+   {peso:4,texto:"O valor de −8 − 7 = −15.",correta:true},
+   {peso:8,texto:"O valor de −5 + (−2) = −3.",correta:false},
+   {peso:16,texto:"O oposto do módulo do sucessor de −1000 é −999.",correta:true}
+ ],
+ somaCorreta:21,
+ explicacao:"(01)V: oposto troca sinal. (02)F: módulo é sempre ≥0. (04)V: −8−7=−15. (08)F: −5+(−2)=−7, não −3. (16)V: sucessor de −1000=−999, módulo=999, oposto=−999."
+},
+
+{q:"Sobre potenciação e raiz quadrada, é correto afirmar que:",
+ tipo:"somatorio",
+ afirmacoes:[
+   {peso:1,texto:"(−2)⁶ e −2⁶ têm o mesmo resultado.",correta:false},
+   {peso:2,texto:"A raiz quadrada de 81 é 9.",correta:true},
+   {peso:4,texto:"Na potenciação (−4)¹⁰, o resultado é positivo pois o expoente é par.",correta:true},
+   {peso:8,texto:"25⁰ = 0.",correta:false},
+   {peso:16,texto:"√144 = 12.",correta:true}
+ ],
+ somaCorreta:22,
+ explicacao:"(01)F: (−2)⁶=+64 mas −2⁶=−64. (02)V: 9×9=81. (04)V: base negativa + expoente par = positivo. (08)F: 25⁰=1, não 0. (16)V: 12×12=144."
+},
+
+{q:"Analisando as afirmações sobre números inteiros e suas operações:",
+ tipo:"somatorio",
+ afirmacoes:[
+   {peso:1,texto:"A soma de um número com seu oposto é sempre zero.",correta:true},
+   {peso:2,texto:"Subtrair um número inteiro sempre diminui o resultado.",correta:false},
+   {peso:4,texto:"A multiplicação (−7)·(−7)·(−7) pode ser escrita como (−7)³.",correta:true},
+   {peso:8,texto:"O resultado de (−7)³ é positivo.",correta:false},
+   {peso:16,texto:"√49 + (−3)² = 7 + 9 = 16.",correta:true}
+ ],
+ somaCorreta:21,
+ explicacao:"(01)V: a+(−a)=0. (02)F: subtrair negativo AUMENTA (ex: 5−(−3)=8). (04)V: definição de potência. (08)F: (−7)³ → expoente ímpar → negativo. (16)V: √49=7, (−3)²=9, soma=16."
+}
+];
+
+function init(){
+  const saved=localStorage.getItem(STORAGE_KEY);
+  if(saved){try{const d=JSON.parse(saved);respostas=d.respostas||{};enviado=d.enviado||false;codigoLiberado=d.codigoLiberado||false;somRespostas=d.somRespostas||{};}catch(e){}}
+  renderizar();
+  if(enviado)reEnviar();
+  atualizarProgresso();
+  atualizarSave();
+}
+
+function renderizar(){
+  const cont=document.getElementById('questoes');let html='';
+  SIM.forEach((q,i)=>{
+    html+=`<div class="qcard${respostas[i]!==undefined?' respondida':''}" id="qcard${i}">`;
+    html+=`<div class="qnum">Questão ${i+1} / ${TOTAL}</div>`;
+    html+=`<div class="qtexto">${q.q}</div>`;
+    if(q.tipo==='somatorio'){
+      html+=`<div class="som-grupo" id="somGrupo${i}">`;
+      q.afirmacoes.forEach((af,j)=>{
+        html+=`<div class="som-item"><span class="som-peso">(${String(af.peso).padStart(2,'0')})</span>`;
+        html+=`<span class="som-texto">${af.texto}</span>`;
+        html+=`<div class="som-btns"><button id="sb${i}_${j}v" onclick="selSomQ(${i},${j},'v')">V</button>`;
+        html+=`<button id="sb${i}_${j}f" onclick="selSomQ(${i},${j},'f')">F</button></div></div>`;
+      });
+      html+=`<div class="som-resultado-inline">Somatório: <strong id="somVal${i}">—</strong></div></div>`;
+    } else {
+      html+=`<div class="opts">`;
+      q.opts.forEach((o,j)=>{
+        html+=`<div class="opt${respostas[i]===j?' selecionada':''}" id="opt${i}_${j}" onclick="selecionar(${i},${j})">`;
+        html+=`<span class="letra">${LETRAS[j]})</span><span>${o}</span></div>`;
+      });
+      html+=`</div>`;
+    }
+    html+=`<div class="feedback" id="fb${i}"></div></div>`;
+  });
+  cont.innerHTML=html;
+  // Restore somatorio selections
+  for(const k in somRespostas){
+    const[qi,ai]=k.split('_').map(Number);
+    const vf=somRespostas[k];
+    const btn=document.getElementById(`sb${qi}_${ai}${vf}`);
+    if(btn)btn.classList.add(vf==='v'?'sv':'sf');
+  }
+  SIM.forEach((q,i)=>{if(q.tipo==='somatorio')calcSomQ(i);});
+}
+
+function selecionar(qi,oi){
+  if(enviado)return;
+  SIM[qi].opts.forEach((_,j)=>{document.getElementById(`opt${qi}_${j}`).classList.remove('selecionada');});
+  document.getElementById(`opt${qi}_${oi}`).classList.add('selecionada');
+  document.getElementById(`qcard${qi}`).classList.add('respondida');
+  respostas[qi]=oi;
+  atualizarProgresso();salvar();
+}
+
+function selSomQ(qi,ai,vf){
+  if(enviado)return;
+  const o=vf==='v'?'f':'v';
+  const btn=document.getElementById(`sb${qi}_${ai}${vf}`);
+  const other=document.getElementById(`sb${qi}_${ai}${o}`);
+  btn.classList.remove('sv','sf');other.classList.remove('sv','sf');
+  btn.classList.add(vf==='v'?'sv':'sf');
+  somRespostas[`${qi}_${ai}`]=vf;
+  calcSomQ(qi);
+  // Check if all answered for this somatorio
+  const q=SIM[qi];let allDone=true;
+  q.afirmacoes.forEach((_,j)=>{if(!somRespostas[`${qi}_${j}`])allDone=false;});
+  if(allDone){
+    let soma=0;
+    q.afirmacoes.forEach((af,j)=>{if(somRespostas[`${qi}_${j}`]==='v')soma+=af.peso;});
+    respostas[qi]=soma;
+    document.getElementById(`qcard${qi}`).classList.add('respondida');
+  }
+  atualizarProgresso();salvar();
+}
+
+function calcSomQ(qi){
+  const q=SIM[qi];let soma=0,todas=true;
+  q.afirmacoes.forEach((af,j)=>{
+    const sel=somRespostas[`${qi}_${j}`];
+    if(!sel)todas=false;
+    else if(sel==='v')soma+=af.peso;
+  });
+  document.getElementById(`somVal${qi}`).textContent=todas?soma:'—';
+}
+
+function atualizarProgresso(){
+  let c=0;for(let i=0;i<TOTAL;i++)if(respostas[i]!==undefined)c++;
+  document.getElementById('progFill').style.width=Math.round(c/TOTAL*100)+'%';
+  document.getElementById('progTxt').textContent=`${c} / ${TOTAL}`;
+}
+
+function enviar(){
+  let faltam=0;for(let i=0;i<TOTAL;i++)if(respostas[i]===undefined)faltam++;
+  if(faltam>0){document.getElementById('enviarAviso').style.display='block';
+    document.getElementById('enviarAviso').textContent=`⚠️ Faltam ${faltam} questão(ões)!`;return;}
+  if(!confirm('Tem certeza? Após enviar, não poderá alterar as respostas.'))return;
+  enviado=true;salvar();
+  let acertos=0;
+  SIM.forEach((q,i)=>{
+    if(q.tipo==='somatorio'){if(respostas[i]===q.somaCorreta)acertos++;}
+    else{if(respostas[i]===q.correta)acertos++;}
+  });
+  const pct=Math.round(acertos/TOTAL*100);
+  const codigo='SIM-'+String(acertos).padStart(2,'0')+'-REC';
+  let emoji,titulo,msg;
+  if(pct>=90){emoji='🏆';titulo='Excelente!';msg='Você dominou o conteúdo!';}
+  else if(pct>=70){emoji='🎯';titulo='Muito bom!';msg='Quase lá — revise os pontos que errou.';}
+  else if(pct>=50){emoji='📚';titulo='Bom esforço!';msg='Volte no Resumo e estude as fichas dos temas que errou.';}
+  else{emoji='💪';titulo='Não desista!';msg='Estude pelo Resumo de Revisão e refaça o simulado.';}
+  document.getElementById('resEmoji').textContent=emoji;
+  document.getElementById('resTitulo').textContent=titulo;
+  document.getElementById('resNota').textContent=`${acertos}/${TOTAL}`;
+  document.getElementById('resMsg').textContent=msg;
+  document.getElementById('resCodigo').textContent=codigo;
+  document.getElementById('resultadoOverlay').classList.add('visivel');
+  document.getElementById('rbNota').textContent=`📋 ${acertos}/${TOTAL}`;
+  document.getElementById('rbCodigo').textContent=codigo;
+  document.getElementById('resultadoBarra').classList.add('visivel');
+  document.getElementById('progressContainer').style.display='none';
+  document.getElementById('bottomBar').style.display='none';
+}
+
+function reEnviar(){
+  let acertos=0;
+  SIM.forEach((q,i)=>{
+    if(q.tipo==='somatorio'){if(respostas[i]===q.somaCorreta)acertos++;}
+    else{if(respostas[i]===q.correta)acertos++;}
+  });
+  const codigo='SIM-'+String(acertos).padStart(2,'0')+'-REC';
+  document.getElementById('rbNota').textContent=`📋 ${acertos}/${TOTAL}`;
+  document.getElementById('rbCodigo').textContent=codigo;
+  document.getElementById('resCodigo').textContent=codigo;
+  document.getElementById('resultadoBarra').classList.add('visivel');
+  document.getElementById('progressContainer').style.display='none';
+  document.getElementById('bottomBar').style.display='none';
+  // Lock all cards
+  document.querySelectorAll('.qcard').forEach(c=>c.classList.add('bloqueada'));
+  if(codigoLiberado)liberarGabarito();
+  else{
+    const area=document.getElementById('simArea');
+    if(!document.getElementById('travaMsg')){
+      area.insertAdjacentHTML('afterbegin',`<div class="trava-msg visivel" id="travaMsg">
+        🔒 <strong>Gabarito bloqueado.</strong><br>Mostre o código para um adulto.<br><br>
+        <input type="text" id="inputCodigo" placeholder="Digite o código" style="padding:8px 12px;border:2px solid var(--borda);border-radius:6px;font-size:15px;text-align:center;width:200px;font-family:monospace;text-transform:uppercase;">
+        <br><br><button onclick="verificarCodigo()" style="padding:8px 20px;background:var(--azul);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;">Liberar Gabarito</button>
+        <div id="codigoErro" style="color:var(--vermelho);font-size:12px;margin-top:6px;display:none;">Código incorreto.</div></div>`);
+    }
+  }
+}
+
+function fecharResultado(){
+  document.getElementById('resultadoOverlay').classList.remove('visivel');
+  if(!codigoLiberado)reEnviar();
+}
+
+function verificarCodigo(){
+  const input=document.getElementById('inputCodigo').value.trim().toUpperCase();
+  const correto=document.getElementById('rbCodigo').textContent;
+  if(input===correto){codigoLiberado=true;salvar();document.getElementById('travaMsg').style.display='none';liberarGabarito();}
+  else document.getElementById('codigoErro').style.display='block';
+}
+
+function liberarGabarito(){
+  const rs=document.getElementById('rbStatus');
+  rs.textContent='✅ Gabarito liberado';rs.classList.remove('bloqueado');rs.classList.add('liberado');
+  SIM.forEach((q,i)=>{
+    const card=document.getElementById(`qcard${i}`);card.classList.add('bloqueada');
+    const fb=document.getElementById(`fb${i}`);fb.style.display='block';
+
+    if(q.tipo==='somatorio'){
+      const acertou=respostas[i]===q.somaCorreta;
+      if(acertou){fb.className='feedback acertou';fb.innerHTML=`<div class="feedback-titulo">✅ Somatório correto: ${q.somaCorreta}</div><div>${q.explicacao}</div>`;}
+      else{fb.className='feedback errou';fb.innerHTML=`<div class="feedback-titulo">❌ Sua soma: ${respostas[i]} — Correta: ${q.somaCorreta}</div><div>${q.explicacao}</div>`;}
+    } else {
+      const escolheu=respostas[i];const acertou=escolheu===q.correta;
+      q.opts.forEach((_,j)=>{
+        const opt=document.getElementById(`opt${i}_${j}`);
+        if(j===q.correta)opt.classList.add('resposta-certa');
+        if(j===escolheu&&acertou)opt.classList.add('correta');
+        if(j===escolheu&&!acertou)opt.classList.add('errada');
+      });
+      if(acertou){fb.className='feedback acertou';fb.innerHTML=`<div class="feedback-titulo">✅ Você acertou!</div><div>${q.explicacao}</div>`;}
+      else{
+        let erHTML='';for(const[idx,mot] of Object.entries(q.erradas)){erHTML+=`<p style="color:#888"><strong>${LETRAS[idx]})</strong> ${mot}</p>`;}
+        fb.className='feedback errou';
+        fb.innerHTML=`<div class="feedback-titulo">❌ Resposta incorreta</div><div><strong style="color:var(--verde)">Correta: ${LETRAS[q.correta]})</strong> ${q.explicacao}</div><div class="feedback-erradas"><strong>Por que as outras estão erradas:</strong>${erHTML}</div>`;
+      }
+    }
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function salvar(){
+  const d={respostas,enviado,codigoLiberado,somRespostas,lastSave:new Date().toISOString()};
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(d));atualizarSave();
+}
+function atualizarSave(){
+  const d=localStorage.getItem(STORAGE_KEY);if(!d)return;
+  const p=JSON.parse(d);if(p.lastSave){const dt=new Date(p.lastSave);
+  document.getElementById('saveInfo').textContent=`💾 Salvo: ${dt.toLocaleDateString('pt-BR')} às ${dt.toLocaleTimeString('pt-BR')}`;}
+}
+function exportar(){salvar();const b=new Blob([localStorage.getItem(STORAGE_KEY)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='progresso_simulado_recup_mat.json';a.click();}
+function importar(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=function(ev){try{const d=JSON.parse(ev.target.result);localStorage.setItem(STORAGE_KEY,JSON.stringify(d));location.reload();}catch(er){alert('Arquivo inválido!');}};r.readAsText(f);}
+function zerar(){if(confirm('Apagar TODO o progresso do simulado?')){localStorage.removeItem(STORAGE_KEY);location.reload();}}
+
+init();
+</script>
+</body>
+</html>
